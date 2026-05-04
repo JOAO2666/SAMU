@@ -7,7 +7,8 @@ import {
   createUserWithEmailAndPassword, 
   sendPasswordResetEmail, 
   GoogleAuthProvider, 
-  signInWithRedirect 
+  signInWithRedirect,
+  getRedirectResult
 } from 'firebase/auth';
 
 type AuthMode = 'login' | 'register' | 'forgot_password';
@@ -19,6 +20,21 @@ export const Login: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string>('');
   const [successMsg, setSuccessMsg] = useState<string>('');
+
+  React.useEffect(() => {
+    setLoading(true);
+    getRedirectResult(auth)
+      .then((result) => {
+        if (result) {
+          // Successfully logged in via redirect. App.tsx onAuthStateChanged will handle the rest.
+        }
+        setLoading(false);
+      })
+      .catch((error) => {
+        handleError(error);
+        setLoading(false);
+      });
+  }, []);
 
   const handleError = (error: any) => {
     console.error('Auth error:', error);
