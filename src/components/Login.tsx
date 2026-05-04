@@ -7,7 +7,7 @@ import {
   createUserWithEmailAndPassword, 
   sendPasswordResetEmail, 
   GoogleAuthProvider, 
-  signInWithRedirect,
+  signInWithPopup,
   getRedirectResult
 } from 'firebase/auth';
 
@@ -90,9 +90,19 @@ export const Login: React.FC = () => {
     setLoading(true);
     try {
       const provider = new GoogleAuthProvider();
-      await signInWithRedirect(auth, provider);
+      // Usando Popup em vez de Redirect para evitar loops de carregamento
+      await signInWithPopup(auth, provider);
+      console.log("Login com Google bem sucedido");
     } catch (error: any) {
-      handleError(error);
+      console.error('Google Auth error:', error);
+      // Se o popup for bloqueado, tentamos o redirect como fallback
+      if (error.code === 'auth/popup-blocked') {
+        const provider = new GoogleAuthProvider();
+        await signInWithRedirect(auth, provider);
+      } else {
+        handleError(error);
+      }
+    } finally {
       setLoading(false);
     }
   };
