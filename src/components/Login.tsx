@@ -26,7 +26,9 @@ export const Login: React.FC = () => {
       setErrorMsg('Sem conexão de rede. Ligue para 192 em caso de emergência.');
       return;
     }
-    const code = error.code;
+    const code = error.code || 'unknown';
+    const msg = error.message || '';
+    
     if (code === 'auth/user-not-found' || code === 'auth/wrong-password' || code === 'auth/invalid-credential') {
       setErrorMsg('Credenciais inválidas. Verifique seu e-mail e senha.');
     } else if (code === 'auth/email-already-in-use') {
@@ -35,8 +37,12 @@ export const Login: React.FC = () => {
       setErrorMsg('A senha deve ter pelo menos 6 caracteres.');
     } else if (code === 'auth/invalid-email') {
       setErrorMsg('Endereço de e-mail inválido.');
+    } else if (code === 'auth/unauthorized-domain') {
+      setErrorMsg('Domínio não autorizado. Adicione a URL do Vercel no Console do Firebase.');
+    } else if (code === 'auth/operation-not-supported-in-this-environment') {
+      setErrorMsg('Google Login não suportado neste ambiente (WebView/Mobile). Tente E-mail/Senha.');
     } else {
-      setErrorMsg('Ocorreu um erro. Tente novamente.');
+      setErrorMsg(`Erro: ${code} - ${msg}`);
     }
   };
 

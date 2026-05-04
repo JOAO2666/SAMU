@@ -1,4 +1,5 @@
 {
+  "name": "samu-digital-vsf",
   "rewrites": [
     {
       "source": "/(.*)",
