@@ -1,0 +1,99 @@
+{
+  "entities": {
+    "EmergencyRequest": {
+      "title": "Emergency Request",
+      "description": "A request for SAMU assistance",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "description": "The UID of the requester" },
+        "ambulanceId": { "type": "string", "description": "Assigned ambulance ID" },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" },
+            "address": { "type": "string" }
+          },
+          "required": ["latitude", "longitude"]
+        },
+        "triage": {
+          "type": "object",
+          "properties": {
+            "type": { "type": "string", "enum": ["clinical", "trauma", "obstetric", "psychiatric"] },
+            "consciousness": { "type": "boolean" },
+            "breathing": { "type": "boolean" },
+            "ageRange": { "type": "string", "enum": ["child", "adult", "elderly"] },
+            "description": { "type": "string" }
+          },
+          "required": ["type", "consciousness", "breathing"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "dispatched", "at_scene", "transporting", "completed", "cancelled"],
+          "description": "Status of the emergency response"
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "ambulanceId", "location", "triage", "status", "createdAt", "updatedAt"]
+    },
+    "UserProfile": {
+      "title": "User Profile",
+      "description": "Public and private user data",
+      "type": "object",
+      "properties": {
+        "displayName": { "type": "string" },
+        "photoURL": { "type": "string" },
+        "phone": { "type": "string" },
+        "emergencyContact": { "type": "string" },
+        "age": { "type": "number" },
+        "weight": { "type": "number" },
+        "healthConditions": { "type": "string" },
+        "bloodType": { "type": "string" },
+        "susCardURL": { "type": "string" }
+      }
+    },
+    "Ambulance": {
+      "title": "Ambulance",
+      "description": "SAMU Ambulance unit",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string" },
+        "plate": { "type": "string" },
+        "type": { "type": "string", "enum": ["USA", "USB"] },
+        "location": {
+          "type": "object",
+          "properties": {
+            "latitude": { "type": "number" },
+            "longitude": { "type": "number" }
+          }
+        },
+        "status": { "type": "string", "enum": ["available", "busy", "offline"] },
+        "heading": { "type": "number" },
+        "driver": {
+          "type": "object",
+          "properties": {
+            "name": { "type": "string" },
+            "photo": { "type": "string" },
+            "rating": { "type": "number" }
+          }
+        },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      }
+    }
+  },
+  "firestore": {
+    "/emergencyRequests/{requestId}": {
+      "schema": "EmergencyRequest",
+      "description": "Collection of all emergency requests"
+    },
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "User profiles"
+    },
+    "/ambulances/{ambulanceId}": {
+      "schema": "Ambulance",
+      "description": "Real-time ambulance units"
+    }
+  }
+}

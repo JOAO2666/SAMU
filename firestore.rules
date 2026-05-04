@@ -1,0 +1,81 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // 0. Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // 3. Helpers
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    // Validation Blueprints
+    function isValidEmergencyRequest(data) {
+      return data.keys().hasAll(['userId', 'ambulanceId', 'location', 'triage', 'status', 'createdAt', 'updatedAt'])
+        && data.keys().size() == 7
+        && data.userId == request.auth.uid
+        && data.location.latitude is number
+        && data.location.longitude is number
+        && data.triage.type in ['clinical', 'trauma', 'obstetric', 'psychiatric']
+        && data.triage.consciousness is bool
+        && data.triage.breathing is bool
+        && data.triage.ageRange in ['child', 'adult', 'elderly']
+        && data.status in ['pending', 'dispatched', 'at_scene', 'transporting', 'completed', 'cancelled']
+        && data.createdAt == request.time
+        && data.updatedAt == request.time;
+    }
+
+    // Master Gates
+    match /emergencyRequests/{requestId} {
+      allow create: if isSignedIn() 
+        && isValidId(requestId) 
+        && isValidEmergencyRequest(incoming());
+      
+      allow get: if isOwner(existing().userId);
+      
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow update: if isOwner(existing().userId)
+        && incoming().userId == existing().userId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Cancel
+          (((existing().status == 'pending' || existing().status == 'dispatched')) 
+           && incoming().status == 'cancelled' 
+           && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])) ||
+          // Action: Dispatch (Simulation on client)
+          (existing().status == 'pending' && incoming().status == 'dispatched'
+           && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']))
+        );
+    }
+
+    match /users/{userId} {
+      allow get: if isSignedIn();
+      allow write: if isOwner(userId);
+    }
+
+    match /ambulances/{ambulanceId} {
+      allow read: if isSignedIn();
+      allow write: if isSignedIn(); // Simulation needs this
+    }
+  }
+}

@@ -1,0 +1,13 @@
+{
+  "name": "SAMU Digital - Juazeiro",
+  "description": "Plataforma de emergência para solicitação rápida de SAMU 192 em Juazeiro, Bahia, com triagem inteligente e geolocalização precisa.",
+  "requestFramePermissions": [
+    "geolocation",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "Geolocalização em tempo real",
+    "Triagem Inteligente",
+    "Protocolo Digital de Emergência"
+  ]
+}
